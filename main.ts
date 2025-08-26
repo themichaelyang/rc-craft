@@ -11,13 +11,15 @@ document.body.appendChild( renderer.domElement );
 
 const loader = new THREE.TextureLoader();
 
-const TEXTURE_PATH = 'resources/jolicraft/assets/textures';
+const TEXTURE_PATH = 'resources/jolicraft/assets/minecraft/textures';
 
 const grassTextures = {
-  top: loadColorTexture(TEXTURE_PATH + '/block/grass_block_top.png'),
-  side: loadColorTexture(TEXTURE_PATH + '/block/grass_block_side.png'),
-  bottom: loadColorTexture(TEXTURE_PATH + '/block/dirt.png'),
+  top: TEXTURE_PATH + '/block/grass_block_top.png',
+  side: TEXTURE_PATH + '/block/grass_block_side.png',
+  bottom: TEXTURE_PATH + '/block/dirt.png',
 };
+
+console.log(grassTextures)
 
 // Object.keys(grassTextures).forEach(function(key, index) {
 //   grassTextures[key] = new THREE.MeshBasicMaterial(map: grassTextures[key]);
@@ -29,13 +31,14 @@ const grassTextures = {
 // when looking up the positive-z axis -- in other words, using a left-handed coordinate system.
 // Since three.js uses a right-handed coordinate system, environment maps used in three.js will have pos-x and neg-x swapped.
 
+// y is "up"
 const materials = [
-  new THREE.MeshBasicMaterial({ color: 0xff0000 }), // red
-  new THREE.MeshBasicMaterial({ color: 0x00ff00 }), // green
-  new THREE.MeshBasicMaterial({ color: 0x0000ff }), // blue
-  new THREE.MeshBasicMaterial({ color: 0xffff00 }), // yellow
-  new THREE.MeshBasicMaterial({ color: 0xffffff }), // white
-  new THREE.MeshBasicMaterial({ color: 0x000000 }) // black
+  new THREE.MeshBasicMaterial({ map: loadColorTexture(grassTextures.side) }),
+  new THREE.MeshBasicMaterial({ map: loadColorTexture(grassTextures.side) }),
+  new THREE.MeshBasicMaterial({ map: loadColorTexture(grassTextures.top) }),
+  new THREE.MeshBasicMaterial({ map: loadColorTexture(grassTextures.bottom) }),
+  new THREE.MeshBasicMaterial({ map: loadColorTexture(grassTextures.side) }),
+  new THREE.MeshBasicMaterial({ map: loadColorTexture(grassTextures.side) }),
 ]
 
 const geometry = new THREE.BoxGeometry( 1, 1, 1 );
