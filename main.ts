@@ -13,23 +13,29 @@ const loader = new THREE.TextureLoader();
 
 const TEXTURE_PATH = 'resources/jolicraft/assets/textures';
 
-// const grassTextures = {
-//   top: loadColorTexture(TEXTURE_PATH + '/block/grass_block_top.png'),
-//   side: loadColorTexture(TEXTURE_PATH + '/block/grass_block_side.png'),
-//   bottom: loadColorTexture(TEXTURE_PATH + '/block/dirt.png'),
-// };
+const grassTextures = {
+  top: loadColorTexture(TEXTURE_PATH + '/block/grass_block_top.png'),
+  side: loadColorTexture(TEXTURE_PATH + '/block/grass_block_side.png'),
+  bottom: loadColorTexture(TEXTURE_PATH + '/block/dirt.png'),
+};
 
 // Object.keys(grassTextures).forEach(function(key, index) {
 //   grassTextures[key] = new THREE.MeshBasicMaterial(map: grassTextures[key]);
 // });
 
+// urls — array of 6 urls to images, one for each side of the CubeTexture. 
+// The urls should be specified in the following order: pos-x, neg-x, pos-y, neg-y, pos-z, neg-z. They can also be Data URIs.
+// Note that, by convention, cube maps are specified in a coordinate system in which positive-x is to the right
+// when looking up the positive-z axis -- in other words, using a left-handed coordinate system.
+// Since three.js uses a right-handed coordinate system, environment maps used in three.js will have pos-x and neg-x swapped.
+
 const materials = [
   new THREE.MeshBasicMaterial({ color: 0xff0000 }), // red
   new THREE.MeshBasicMaterial({ color: 0x00ff00 }), // green
   new THREE.MeshBasicMaterial({ color: 0x0000ff }), // blue
-  new THREE.MeshBasicMaterial({ color: 0xffff00 }), // 
-  new THREE.MeshBasicMaterial({ color: 0xffffff }),
-  new THREE.MeshBasicMaterial({ color: 0x000000 })
+  new THREE.MeshBasicMaterial({ color: 0xffff00 }), // yellow
+  new THREE.MeshBasicMaterial({ color: 0xffffff }), // white
+  new THREE.MeshBasicMaterial({ color: 0x000000 }) // black
 ]
 
 const geometry = new THREE.BoxGeometry( 1, 1, 1 );
@@ -47,8 +53,8 @@ camera.position.z = 5;
 const controls = new OrbitControls( camera, renderer.domElement );
 
 function animate() {
-  cube.rotation.x += 0.01;
-  cube.rotation.y += 0.01;
+  // cube.rotation.x += 0.01;
+  // cube.rotation.y += 0.01;
 
   controls.update();
 
