@@ -1,3 +1,4 @@
+"use strict";
 (() => {
   // node_modules/three/build/three.core.js
   var REVISION = "179";
@@ -5111,9 +5112,9 @@
      */
     expandByObject(object, precise = false) {
       object.updateWorldMatrix(false, false);
-      const geometry2 = object.geometry;
-      if (geometry2 !== void 0) {
-        const positionAttribute = geometry2.getAttribute("position");
+      const geometry = object.geometry;
+      if (geometry !== void 0) {
+        const positionAttribute = geometry.getAttribute("position");
         if (precise === true && positionAttribute !== void 0 && object.isInstancedMesh !== true) {
           for (let i = 0, l = positionAttribute.count; i < l; i++) {
             if (object.isMesh === true) {
@@ -5131,10 +5132,10 @@
             }
             _box$4.copy(object.boundingBox);
           } else {
-            if (geometry2.boundingBox === null) {
-              geometry2.computeBoundingBox();
+            if (geometry.boundingBox === null) {
+              geometry.computeBoundingBox();
             }
-            _box$4.copy(geometry2.boundingBox);
+            _box$4.copy(geometry.boundingBox);
           }
           _box$4.applyMatrix4(object.matrixWorld);
           this.union(_box$4);
@@ -11307,11 +11308,11 @@
      * @param {BufferGeometry} [geometry] - The mesh geometry.
      * @param {Material|Array<Material>} [material] - The mesh material.
      */
-    constructor(geometry2 = new BufferGeometry(), material = new MeshBasicMaterial()) {
+    constructor(geometry = new BufferGeometry(), material = new MeshBasicMaterial()) {
       super();
       this.isMesh = true;
       this.type = "Mesh";
-      this.geometry = geometry2;
+      this.geometry = geometry;
       this.material = material;
       this.morphTargetDictionary = void 0;
       this.morphTargetInfluences = void 0;
@@ -11335,8 +11336,8 @@
      * to make sure existing morph targets can influence this 3D object.
      */
     updateMorphTargets() {
-      const geometry2 = this.geometry;
-      const morphAttributes = geometry2.morphAttributes;
+      const geometry = this.geometry;
+      const morphAttributes = geometry.morphAttributes;
       const keys = Object.keys(morphAttributes);
       if (keys.length > 0) {
         const morphAttribute = morphAttributes[keys[0]];
@@ -11360,10 +11361,10 @@
      * @return {Vector3} The vertex position in local space.
      */
     getVertexPosition(index, target) {
-      const geometry2 = this.geometry;
-      const position = geometry2.attributes.position;
-      const morphPosition = geometry2.morphAttributes.position;
-      const morphTargetsRelative = geometry2.morphTargetsRelative;
+      const geometry = this.geometry;
+      const position = geometry.attributes.position;
+      const morphPosition = geometry.morphAttributes.position;
+      const morphTargetsRelative = geometry.morphTargetsRelative;
       target.fromBufferAttribute(position, index);
       const morphInfluences = this.morphTargetInfluences;
       if (morphPosition && morphInfluences) {
@@ -11390,12 +11391,12 @@
      * @param {Array<Object>} intersects - The target array that holds the intersection points.
      */
     raycast(raycaster, intersects) {
-      const geometry2 = this.geometry;
+      const geometry = this.geometry;
       const material = this.material;
       const matrixWorld = this.matrixWorld;
       if (material === void 0) return;
-      if (geometry2.boundingSphere === null) geometry2.computeBoundingSphere();
-      _sphere$6.copy(geometry2.boundingSphere);
+      if (geometry.boundingSphere === null) geometry.computeBoundingSphere();
+      _sphere$6.copy(geometry.boundingSphere);
       _sphere$6.applyMatrix4(matrixWorld);
       _ray$3.copy(raycaster.ray).recast(raycaster.near);
       if (_sphere$6.containsPoint(_ray$3.origin) === false) {
@@ -11404,22 +11405,22 @@
       }
       _inverseMatrix$3.copy(matrixWorld).invert();
       _ray$3.copy(raycaster.ray).applyMatrix4(_inverseMatrix$3);
-      if (geometry2.boundingBox !== null) {
-        if (_ray$3.intersectsBox(geometry2.boundingBox) === false) return;
+      if (geometry.boundingBox !== null) {
+        if (_ray$3.intersectsBox(geometry.boundingBox) === false) return;
       }
       this._computeIntersections(raycaster, intersects, _ray$3);
     }
     _computeIntersections(raycaster, intersects, rayLocalSpace) {
       let intersection;
-      const geometry2 = this.geometry;
+      const geometry = this.geometry;
       const material = this.material;
-      const index = geometry2.index;
-      const position = geometry2.attributes.position;
-      const uv = geometry2.attributes.uv;
-      const uv1 = geometry2.attributes.uv1;
-      const normal = geometry2.attributes.normal;
-      const groups = geometry2.groups;
-      const drawRange = geometry2.drawRange;
+      const index = geometry.index;
+      const position = geometry.attributes.position;
+      const uv = geometry.attributes.uv;
+      const uv1 = geometry.attributes.uv1;
+      const normal = geometry.attributes.normal;
+      const groups = geometry.groups;
+      const drawRange = geometry.drawRange;
       if (index !== null) {
         if (Array.isArray(material)) {
           for (let i = 0, il = groups.length; i < il; i++) {
@@ -12323,7 +12324,7 @@
 			`
         )
       };
-      const geometry2 = new BoxGeometry(5, 5, 5);
+      const geometry = new BoxGeometry(5, 5, 5);
       const material = new ShaderMaterial({
         name: "CubemapFromEquirect",
         uniforms: cloneUniforms(shader.uniforms),
@@ -12333,7 +12334,7 @@
         blending: NoBlending
       });
       material.uniforms.tEquirect.value = texture;
-      const mesh = new Mesh(geometry2, material);
+      const mesh = new Mesh(geometry, material);
       const currentMinFilter = texture.minFilter;
       if (texture.minFilter === LinearMipmapLinearFilter) texture.minFilter = LinearFilter;
       const camera2 = new CubeCamera(1, 10, this);
@@ -12995,9 +12996,9 @@
         if (object.boundingSphere === null) object.computeBoundingSphere();
         _sphere$3.copy(object.boundingSphere).applyMatrix4(object.matrixWorld);
       } else {
-        const geometry2 = object.geometry;
-        if (geometry2.boundingSphere === null) geometry2.computeBoundingSphere();
-        _sphere$3.copy(geometry2.boundingSphere).applyMatrix4(object.matrixWorld);
+        const geometry = object.geometry;
+        if (geometry.boundingSphere === null) geometry.computeBoundingSphere();
+        _sphere$3.copy(geometry.boundingSphere).applyMatrix4(object.matrixWorld);
       }
       return this.intersectsSphere(_sphere$3);
     }
@@ -16445,21 +16446,21 @@
     const defaultState = createBindingState(null);
     let currentState = defaultState;
     let forceUpdate = false;
-    function setup(object, material, program, geometry2, index) {
+    function setup(object, material, program, geometry, index) {
       let updateBuffers = false;
-      const state = getBindingState(geometry2, program, material);
+      const state = getBindingState(geometry, program, material);
       if (currentState !== state) {
         currentState = state;
         bindVertexArrayObject(currentState.object);
       }
-      updateBuffers = needsUpdate(object, geometry2, program, index);
-      if (updateBuffers) saveCache(object, geometry2, program, index);
+      updateBuffers = needsUpdate(object, geometry, program, index);
+      if (updateBuffers) saveCache(object, geometry, program, index);
       if (index !== null) {
         attributes.update(index, gl.ELEMENT_ARRAY_BUFFER);
       }
       if (updateBuffers || forceUpdate) {
         forceUpdate = false;
-        setupVertexAttributes(object, material, program, geometry2);
+        setupVertexAttributes(object, material, program, geometry);
         if (index !== null) {
           gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, attributes.get(index).buffer);
         }
@@ -16474,12 +16475,12 @@
     function deleteVertexArrayObject(vao) {
       return gl.deleteVertexArray(vao);
     }
-    function getBindingState(geometry2, program, material) {
+    function getBindingState(geometry, program, material) {
       const wireframe = material.wireframe === true;
-      let programMap = bindingStates[geometry2.id];
+      let programMap = bindingStates[geometry.id];
       if (programMap === void 0) {
         programMap = {};
-        bindingStates[geometry2.id] = programMap;
+        bindingStates[geometry.id] = programMap;
       }
       let stateMap = programMap[program.id];
       if (stateMap === void 0) {
@@ -16515,9 +16516,9 @@
         index: null
       };
     }
-    function needsUpdate(object, geometry2, program, index) {
+    function needsUpdate(object, geometry, program, index) {
       const cachedAttributes = currentState.attributes;
-      const geometryAttributes = geometry2.attributes;
+      const geometryAttributes = geometry.attributes;
       let attributesNum = 0;
       const programAttributes = program.getAttributes();
       for (const name in programAttributes) {
@@ -16539,9 +16540,9 @@
       if (currentState.index !== index) return true;
       return false;
     }
-    function saveCache(object, geometry2, program, index) {
+    function saveCache(object, geometry, program, index) {
       const cache = {};
-      const attributes2 = geometry2.attributes;
+      const attributes2 = geometry.attributes;
       let attributesNum = 0;
       const programAttributes = program.getAttributes();
       for (const name in programAttributes) {
@@ -16605,9 +16606,9 @@
         gl.vertexAttribPointer(index, size, type, normalized, stride, offset);
       }
     }
-    function setupVertexAttributes(object, material, program, geometry2) {
+    function setupVertexAttributes(object, material, program, geometry) {
       initAttributes();
-      const geometryAttributes = geometry2.attributes;
+      const geometryAttributes = geometry.attributes;
       const programAttributes = program.getAttributes();
       const materialDefaultAttributeValues = material.defaultAttributeValues;
       for (const name in programAttributes) {
@@ -16635,8 +16636,8 @@
                 for (let i = 0; i < programAttribute.locationSize; i++) {
                   enableAttributeAndDivisor(programAttribute.location + i, data.meshPerAttribute);
                 }
-                if (object.isInstancedMesh !== true && geometry2._maxInstanceCount === void 0) {
-                  geometry2._maxInstanceCount = data.meshPerAttribute * data.count;
+                if (object.isInstancedMesh !== true && geometry._maxInstanceCount === void 0) {
+                  geometry._maxInstanceCount = data.meshPerAttribute * data.count;
                 }
               } else {
                 for (let i = 0; i < programAttribute.locationSize; i++) {
@@ -16660,8 +16661,8 @@
                 for (let i = 0; i < programAttribute.locationSize; i++) {
                   enableAttributeAndDivisor(programAttribute.location + i, geometryAttribute.meshPerAttribute);
                 }
-                if (object.isInstancedMesh !== true && geometry2._maxInstanceCount === void 0) {
-                  geometry2._maxInstanceCount = geometryAttribute.meshPerAttribute * geometryAttribute.count;
+                if (object.isInstancedMesh !== true && geometry._maxInstanceCount === void 0) {
+                  geometry._maxInstanceCount = geometryAttribute.meshPerAttribute * geometryAttribute.count;
                 }
               } else {
                 for (let i = 0; i < programAttribute.locationSize; i++) {
@@ -16718,9 +16719,9 @@
         delete bindingStates[geometryId];
       }
     }
-    function releaseStatesOfGeometry(geometry2) {
-      if (bindingStates[geometry2.id] === void 0) return;
-      const programMap = bindingStates[geometry2.id];
+    function releaseStatesOfGeometry(geometry) {
+      if (bindingStates[geometry.id] === void 0) return;
+      const programMap = bindingStates[geometry.id];
       for (const programId in programMap) {
         const stateMap = programMap[programId];
         for (const wireframe in stateMap) {
@@ -16729,7 +16730,7 @@
         }
         delete programMap[programId];
       }
-      delete bindingStates[geometry2.id];
+      delete bindingStates[geometry.id];
     }
     function releaseStatesOfProgram(program) {
       for (const geometryId in bindingStates) {
@@ -17821,43 +17822,43 @@
     const geometries = {};
     const wireframeAttributes = /* @__PURE__ */ new WeakMap();
     function onGeometryDispose(event) {
-      const geometry2 = event.target;
-      if (geometry2.index !== null) {
-        attributes.remove(geometry2.index);
+      const geometry = event.target;
+      if (geometry.index !== null) {
+        attributes.remove(geometry.index);
       }
-      for (const name in geometry2.attributes) {
-        attributes.remove(geometry2.attributes[name]);
+      for (const name in geometry.attributes) {
+        attributes.remove(geometry.attributes[name]);
       }
-      geometry2.removeEventListener("dispose", onGeometryDispose);
-      delete geometries[geometry2.id];
-      const attribute = wireframeAttributes.get(geometry2);
+      geometry.removeEventListener("dispose", onGeometryDispose);
+      delete geometries[geometry.id];
+      const attribute = wireframeAttributes.get(geometry);
       if (attribute) {
         attributes.remove(attribute);
-        wireframeAttributes.delete(geometry2);
+        wireframeAttributes.delete(geometry);
       }
-      bindingStates.releaseStatesOfGeometry(geometry2);
-      if (geometry2.isInstancedBufferGeometry === true) {
-        delete geometry2._maxInstanceCount;
+      bindingStates.releaseStatesOfGeometry(geometry);
+      if (geometry.isInstancedBufferGeometry === true) {
+        delete geometry._maxInstanceCount;
       }
       info.memory.geometries--;
     }
-    function get(object, geometry2) {
-      if (geometries[geometry2.id] === true) return geometry2;
-      geometry2.addEventListener("dispose", onGeometryDispose);
-      geometries[geometry2.id] = true;
+    function get(object, geometry) {
+      if (geometries[geometry.id] === true) return geometry;
+      geometry.addEventListener("dispose", onGeometryDispose);
+      geometries[geometry.id] = true;
       info.memory.geometries++;
-      return geometry2;
+      return geometry;
     }
-    function update(geometry2) {
-      const geometryAttributes = geometry2.attributes;
+    function update(geometry) {
+      const geometryAttributes = geometry.attributes;
       for (const name in geometryAttributes) {
         attributes.update(geometryAttributes[name], gl.ARRAY_BUFFER);
       }
     }
-    function updateWireframeAttribute(geometry2) {
+    function updateWireframeAttribute(geometry) {
       const indices = [];
-      const geometryIndex = geometry2.index;
-      const geometryPosition = geometry2.attributes.position;
+      const geometryIndex = geometry.index;
+      const geometryPosition = geometry.attributes.position;
       let version = 0;
       if (geometryIndex !== null) {
         const array = geometryIndex.array;
@@ -17882,23 +17883,23 @@
       }
       const attribute = new (arrayNeedsUint32(indices) ? Uint32BufferAttribute : Uint16BufferAttribute)(indices, 1);
       attribute.version = version;
-      const previousAttribute = wireframeAttributes.get(geometry2);
+      const previousAttribute = wireframeAttributes.get(geometry);
       if (previousAttribute) attributes.remove(previousAttribute);
-      wireframeAttributes.set(geometry2, attribute);
+      wireframeAttributes.set(geometry, attribute);
     }
-    function getWireframeAttribute(geometry2) {
-      const currentAttribute = wireframeAttributes.get(geometry2);
+    function getWireframeAttribute(geometry) {
+      const currentAttribute = wireframeAttributes.get(geometry);
       if (currentAttribute) {
-        const geometryIndex = geometry2.index;
+        const geometryIndex = geometry.index;
         if (geometryIndex !== null) {
           if (currentAttribute.version < geometryIndex.version) {
-            updateWireframeAttribute(geometry2);
+            updateWireframeAttribute(geometry);
           }
         }
       } else {
-        updateWireframeAttribute(geometry2);
+        updateWireframeAttribute(geometry);
       }
-      return wireframeAttributes.get(geometry2);
+      return wireframeAttributes.get(geometry);
     }
     return {
       get,
@@ -18011,29 +18012,29 @@
   function WebGLMorphtargets(gl, capabilities, textures) {
     const morphTextures = /* @__PURE__ */ new WeakMap();
     const morph = new Vector4();
-    function update(object, geometry2, program) {
+    function update(object, geometry, program) {
       const objectInfluences = object.morphTargetInfluences;
-      const morphAttribute = geometry2.morphAttributes.position || geometry2.morphAttributes.normal || geometry2.morphAttributes.color;
+      const morphAttribute = geometry.morphAttributes.position || geometry.morphAttributes.normal || geometry.morphAttributes.color;
       const morphTargetsCount = morphAttribute !== void 0 ? morphAttribute.length : 0;
-      let entry = morphTextures.get(geometry2);
+      let entry = morphTextures.get(geometry);
       if (entry === void 0 || entry.count !== morphTargetsCount) {
         let disposeTexture = function() {
           texture.dispose();
-          morphTextures.delete(geometry2);
-          geometry2.removeEventListener("dispose", disposeTexture);
+          morphTextures.delete(geometry);
+          geometry.removeEventListener("dispose", disposeTexture);
         };
         if (entry !== void 0) entry.texture.dispose();
-        const hasMorphPosition = geometry2.morphAttributes.position !== void 0;
-        const hasMorphNormals = geometry2.morphAttributes.normal !== void 0;
-        const hasMorphColors = geometry2.morphAttributes.color !== void 0;
-        const morphTargets = geometry2.morphAttributes.position || [];
-        const morphNormals = geometry2.morphAttributes.normal || [];
-        const morphColors = geometry2.morphAttributes.color || [];
+        const hasMorphPosition = geometry.morphAttributes.position !== void 0;
+        const hasMorphNormals = geometry.morphAttributes.normal !== void 0;
+        const hasMorphColors = geometry.morphAttributes.color !== void 0;
+        const morphTargets = geometry.morphAttributes.position || [];
+        const morphNormals = geometry.morphAttributes.normal || [];
+        const morphColors = geometry.morphAttributes.color || [];
         let vertexDataCount = 0;
         if (hasMorphPosition === true) vertexDataCount = 1;
         if (hasMorphNormals === true) vertexDataCount = 2;
         if (hasMorphColors === true) vertexDataCount = 3;
-        let width = geometry2.attributes.position.count * vertexDataCount;
+        let width = geometry.attributes.position.count * vertexDataCount;
         let height = 1;
         if (width > capabilities.maxTextureSize) {
           height = Math.ceil(width / capabilities.maxTextureSize);
@@ -18079,8 +18080,8 @@
           texture,
           size: new Vector2(width, height)
         };
-        morphTextures.set(geometry2, entry);
-        geometry2.addEventListener("dispose", disposeTexture);
+        morphTextures.set(geometry, entry);
+        geometry.addEventListener("dispose", disposeTexture);
       }
       if (object.isInstancedMesh === true && object.morphTexture !== null) {
         program.getUniforms().setValue(gl, "morphTexture", object.morphTexture, textures);
@@ -18089,7 +18090,7 @@
         for (let i = 0; i < objectInfluences.length; i++) {
           morphInfluencesSum += objectInfluences[i];
         }
-        const morphBaseInfluence = geometry2.morphTargetsRelative ? 1 : 1 - morphInfluencesSum;
+        const morphBaseInfluence = geometry.morphTargetsRelative ? 1 : 1 - morphInfluencesSum;
         program.getUniforms().setValue(gl, "morphTargetBaseInfluence", morphBaseInfluence);
         program.getUniforms().setValue(gl, "morphTargetInfluences", objectInfluences);
       }
@@ -18104,8 +18105,8 @@
     let updateMap = /* @__PURE__ */ new WeakMap();
     function update(object) {
       const frame = info.render.frame;
-      const geometry2 = object.geometry;
-      const buffergeometry = geometries.get(object, geometry2);
+      const geometry = object.geometry;
+      const buffergeometry = geometries.get(object, geometry);
       if (updateMap.get(buffergeometry) !== frame) {
         geometries.update(buffergeometry);
         updateMap.set(buffergeometry, frame);
@@ -19539,7 +19540,7 @@
     }
     function getParameters(material, lights, shadows, scene2, object) {
       const fog = scene2.fog;
-      const geometry2 = object.geometry;
+      const geometry = object.geometry;
       const environment = material.isMeshStandardMaterial ? scene2.environment : null;
       const envMap = (material.isMeshStandardMaterial ? cubeuvmaps : cubemaps).get(material.envMap || environment);
       const envMapCubeUVHeight = !!envMap && envMap.mapping === CubeUVReflectionMapping ? envMap.image.height : null;
@@ -19550,12 +19551,12 @@
           console.warn("THREE.WebGLProgram.getParameters:", material.precision, "not supported, using", precision, "instead.");
         }
       }
-      const morphAttribute = geometry2.morphAttributes.position || geometry2.morphAttributes.normal || geometry2.morphAttributes.color;
+      const morphAttribute = geometry.morphAttributes.position || geometry.morphAttributes.normal || geometry.morphAttributes.color;
       const morphTargetsCount = morphAttribute !== void 0 ? morphAttribute.length : 0;
       let morphTextureStride = 0;
-      if (geometry2.morphAttributes.position !== void 0) morphTextureStride = 1;
-      if (geometry2.morphAttributes.normal !== void 0) morphTextureStride = 2;
-      if (geometry2.morphAttributes.color !== void 0) morphTextureStride = 3;
+      if (geometry.morphAttributes.position !== void 0) morphTextureStride = 1;
+      if (geometry.morphAttributes.normal !== void 0) morphTextureStride = 2;
+      if (geometry.morphAttributes.color !== void 0) morphTextureStride = 3;
       let vertexShader, fragmentShader;
       let customVertexShaderID, customFragmentShaderID;
       if (shaderID) {
@@ -19699,10 +19700,10 @@
         thicknessMapUv: HAS_THICKNESSMAP && getChannel(material.thicknessMap.channel),
         alphaMapUv: HAS_ALPHAMAP && getChannel(material.alphaMap.channel),
         //
-        vertexTangents: !!geometry2.attributes.tangent && (HAS_NORMALMAP || HAS_ANISOTROPY),
+        vertexTangents: !!geometry.attributes.tangent && (HAS_NORMALMAP || HAS_ANISOTROPY),
         vertexColors: material.vertexColors,
-        vertexAlphas: material.vertexColors === true && !!geometry2.attributes.color && geometry2.attributes.color.itemSize === 4,
-        pointsUvs: object.isPoints === true && !!geometry2.attributes.uv && (HAS_MAP || HAS_ALPHAMAP),
+        vertexAlphas: material.vertexColors === true && !!geometry.attributes.color && geometry.attributes.color.itemSize === 4,
+        pointsUvs: object.isPoints === true && !!geometry.attributes.uv && (HAS_MAP || HAS_ALPHAMAP),
         fog: !!fog,
         useFog: material.fog === true,
         fogExp2: !!fog && fog.isFogExp2,
@@ -19711,9 +19712,9 @@
         logarithmicDepthBuffer,
         reversedDepthBuffer,
         skinning: object.isSkinnedMesh === true,
-        morphTargets: geometry2.morphAttributes.position !== void 0,
-        morphNormals: geometry2.morphAttributes.normal !== void 0,
-        morphColors: geometry2.morphAttributes.color !== void 0,
+        morphTargets: geometry.morphAttributes.position !== void 0,
+        morphNormals: geometry.morphAttributes.normal !== void 0,
+        morphColors: geometry.morphAttributes.color !== void 0,
         morphTargetsCount,
         morphTextureStride,
         numDirLights: lights.directional.length,
@@ -20039,13 +20040,13 @@
       transmissive.length = 0;
       transparent.length = 0;
     }
-    function getNextRenderItem(object, geometry2, material, groupOrder, z, group) {
+    function getNextRenderItem(object, geometry, material, groupOrder, z, group) {
       let renderItem = renderItems[renderItemsIndex];
       if (renderItem === void 0) {
         renderItem = {
           id: object.id,
           object,
-          geometry: geometry2,
+          geometry,
           material,
           groupOrder,
           renderOrder: object.renderOrder,
@@ -20056,7 +20057,7 @@
       } else {
         renderItem.id = object.id;
         renderItem.object = object;
-        renderItem.geometry = geometry2;
+        renderItem.geometry = geometry;
         renderItem.material = material;
         renderItem.groupOrder = groupOrder;
         renderItem.renderOrder = object.renderOrder;
@@ -20066,8 +20067,8 @@
       renderItemsIndex++;
       return renderItem;
     }
-    function push(object, geometry2, material, groupOrder, z, group) {
-      const renderItem = getNextRenderItem(object, geometry2, material, groupOrder, z, group);
+    function push(object, geometry, material, groupOrder, z, group) {
+      const renderItem = getNextRenderItem(object, geometry, material, groupOrder, z, group);
       if (material.transmission > 0) {
         transmissive.push(renderItem);
       } else if (material.transparent === true) {
@@ -20076,8 +20077,8 @@
         opaque.push(renderItem);
       }
     }
-    function unshift(object, geometry2, material, groupOrder, z, group) {
-      const renderItem = getNextRenderItem(object, geometry2, material, groupOrder, z, group);
+    function unshift(object, geometry, material, groupOrder, z, group) {
+      const renderItem = getNextRenderItem(object, geometry, material, groupOrder, z, group);
       if (material.transmission > 0) {
         transmissive.unshift(renderItem);
       } else if (material.transparent === true) {
@@ -20675,7 +20676,7 @@
       renderer2.setRenderTarget(currentRenderTarget, activeCubeFace, activeMipmapLevel);
     };
     function VSMPass(shadow, camera2) {
-      const geometry2 = objects.update(fullScreenMesh);
+      const geometry = objects.update(fullScreenMesh);
       if (shadowMaterialVertical.defines.VSM_SAMPLES !== shadow.blurSamples) {
         shadowMaterialVertical.defines.VSM_SAMPLES = shadow.blurSamples;
         shadowMaterialHorizontal.defines.VSM_SAMPLES = shadow.blurSamples;
@@ -20690,13 +20691,13 @@
       shadowMaterialVertical.uniforms.radius.value = shadow.radius;
       renderer2.setRenderTarget(shadow.mapPass);
       renderer2.clear();
-      renderer2.renderBufferDirect(camera2, null, geometry2, shadowMaterialVertical, fullScreenMesh, null);
+      renderer2.renderBufferDirect(camera2, null, geometry, shadowMaterialVertical, fullScreenMesh, null);
       shadowMaterialHorizontal.uniforms.shadow_pass.value = shadow.mapPass.texture;
       shadowMaterialHorizontal.uniforms.resolution.value = shadow.mapSize;
       shadowMaterialHorizontal.uniforms.radius.value = shadow.radius;
       renderer2.setRenderTarget(shadow.map);
       renderer2.clear();
-      renderer2.renderBufferDirect(camera2, null, geometry2, shadowMaterialHorizontal, fullScreenMesh, null);
+      renderer2.renderBufferDirect(camera2, null, geometry, shadowMaterialHorizontal, fullScreenMesh, null);
     }
     function getDepthMaterial(object, material, light2, type) {
       let result = null;
@@ -20751,25 +20752,25 @@
       if (visible && (object.isMesh || object.isLine || object.isPoints)) {
         if ((object.castShadow || object.receiveShadow && type === VSMShadowMap) && (!object.frustumCulled || _frustum.intersectsObject(object))) {
           object.modelViewMatrix.multiplyMatrices(shadowCamera.matrixWorldInverse, object.matrixWorld);
-          const geometry2 = objects.update(object);
+          const geometry = objects.update(object);
           const material = object.material;
           if (Array.isArray(material)) {
-            const groups = geometry2.groups;
+            const groups = geometry.groups;
             for (let k = 0, kl = groups.length; k < kl; k++) {
               const group = groups[k];
               const groupMaterial = material[group.materialIndex];
               if (groupMaterial && groupMaterial.visible) {
                 const depthMaterial = getDepthMaterial(object, groupMaterial, light2, type);
-                object.onBeforeShadow(renderer2, object, camera2, shadowCamera, geometry2, depthMaterial, group);
-                renderer2.renderBufferDirect(shadowCamera, null, geometry2, depthMaterial, object, group);
-                object.onAfterShadow(renderer2, object, camera2, shadowCamera, geometry2, depthMaterial, group);
+                object.onBeforeShadow(renderer2, object, camera2, shadowCamera, geometry, depthMaterial, group);
+                renderer2.renderBufferDirect(shadowCamera, null, geometry, depthMaterial, object, group);
+                object.onAfterShadow(renderer2, object, camera2, shadowCamera, geometry, depthMaterial, group);
               }
             }
           } else if (material.visible) {
             const depthMaterial = getDepthMaterial(object, material, light2, type);
-            object.onBeforeShadow(renderer2, object, camera2, shadowCamera, geometry2, depthMaterial, null);
-            renderer2.renderBufferDirect(shadowCamera, null, geometry2, depthMaterial, object, null);
-            object.onAfterShadow(renderer2, object, camera2, shadowCamera, geometry2, depthMaterial, null);
+            object.onBeforeShadow(renderer2, object, camera2, shadowCamera, geometry, depthMaterial, null);
+            renderer2.renderBufferDirect(shadowCamera, null, geometry, depthMaterial, object, null);
+            object.onAfterShadow(renderer2, object, camera2, shadowCamera, geometry, depthMaterial, null);
           }
         }
       }
@@ -24367,20 +24368,20 @@ void main() {
           }
         }
       }
-      this.renderBufferDirect = function(camera2, scene2, geometry2, material, object, group) {
+      this.renderBufferDirect = function(camera2, scene2, geometry, material, object, group) {
         if (scene2 === null) scene2 = _emptyScene;
         const frontFaceCW = object.isMesh && object.matrixWorld.determinant() < 0;
-        const program = setProgram(camera2, scene2, geometry2, material, object);
+        const program = setProgram(camera2, scene2, geometry, material, object);
         state.setMaterial(material, frontFaceCW);
-        let index = geometry2.index;
+        let index = geometry.index;
         let rangeFactor = 1;
         if (material.wireframe === true) {
-          index = geometries.getWireframeAttribute(geometry2);
+          index = geometries.getWireframeAttribute(geometry);
           if (index === void 0) return;
           rangeFactor = 2;
         }
-        const drawRange = geometry2.drawRange;
-        const position = geometry2.attributes.position;
+        const drawRange = geometry.drawRange;
+        const position = geometry.attributes.position;
         let drawStart = drawRange.start * rangeFactor;
         let drawEnd = (drawRange.start + drawRange.count) * rangeFactor;
         if (group !== null) {
@@ -24396,7 +24397,7 @@ void main() {
         }
         const drawCount = drawEnd - drawStart;
         if (drawCount < 0 || drawCount === Infinity) return;
-        bindingStates.setup(object, material, program, geometry2, index);
+        bindingStates.setup(object, material, program, geometry, index);
         let attribute;
         let renderer2 = bufferRenderer;
         if (index !== null) {
@@ -24448,9 +24449,9 @@ void main() {
           }
         } else if (object.isInstancedMesh) {
           renderer2.renderInstances(drawStart, drawCount, object.count);
-        } else if (geometry2.isInstancedBufferGeometry) {
-          const maxInstanceCount = geometry2._maxInstanceCount !== void 0 ? geometry2._maxInstanceCount : Infinity;
-          const instanceCount = Math.min(geometry2.instanceCount, maxInstanceCount);
+        } else if (geometry.isInstancedBufferGeometry) {
+          const maxInstanceCount = geometry._maxInstanceCount !== void 0 ? geometry._maxInstanceCount : Infinity;
+          const instanceCount = Math.min(geometry.instanceCount, maxInstanceCount);
           renderer2.renderInstances(drawStart, drawCount, instanceCount);
         } else {
           renderer2.render(drawStart, drawCount);
@@ -24664,37 +24665,37 @@ void main() {
               if (sortObjects) {
                 _vector4.setFromMatrixPosition(object.matrixWorld).applyMatrix4(_projScreenMatrix);
               }
-              const geometry2 = objects.update(object);
+              const geometry = objects.update(object);
               const material = object.material;
               if (material.visible) {
-                currentRenderList.push(object, geometry2, material, groupOrder, _vector4.z, null);
+                currentRenderList.push(object, geometry, material, groupOrder, _vector4.z, null);
               }
             }
           } else if (object.isMesh || object.isLine || object.isPoints) {
             if (!object.frustumCulled || _frustum.intersectsObject(object)) {
-              const geometry2 = objects.update(object);
+              const geometry = objects.update(object);
               const material = object.material;
               if (sortObjects) {
                 if (object.boundingSphere !== void 0) {
                   if (object.boundingSphere === null) object.computeBoundingSphere();
                   _vector4.copy(object.boundingSphere.center);
                 } else {
-                  if (geometry2.boundingSphere === null) geometry2.computeBoundingSphere();
-                  _vector4.copy(geometry2.boundingSphere.center);
+                  if (geometry.boundingSphere === null) geometry.computeBoundingSphere();
+                  _vector4.copy(geometry.boundingSphere.center);
                 }
                 _vector4.applyMatrix4(object.matrixWorld).applyMatrix4(_projScreenMatrix);
               }
               if (Array.isArray(material)) {
-                const groups = geometry2.groups;
+                const groups = geometry.groups;
                 for (let i = 0, l = groups.length; i < l; i++) {
                   const group = groups[i];
                   const groupMaterial = material[group.materialIndex];
                   if (groupMaterial && groupMaterial.visible) {
-                    currentRenderList.push(object, geometry2, groupMaterial, groupOrder, _vector4.z, group);
+                    currentRenderList.push(object, geometry, groupMaterial, groupOrder, _vector4.z, group);
                   }
                 }
               } else if (material.visible) {
-                currentRenderList.push(object, geometry2, material, groupOrder, _vector4.z, null);
+                currentRenderList.push(object, geometry, material, groupOrder, _vector4.z, null);
               }
             }
           }
@@ -24762,14 +24763,14 @@ void main() {
           for (let i = 0, l = transmissiveObjects.length; i < l; i++) {
             const renderItem = transmissiveObjects[i];
             const object = renderItem.object;
-            const geometry2 = renderItem.geometry;
+            const geometry = renderItem.geometry;
             const material = renderItem.material;
             const group = renderItem.group;
             if (material.side === DoubleSide && object.layers.test(camera2.layers)) {
               const currentSide = material.side;
               material.side = BackSide;
               material.needsUpdate = true;
-              renderObject(object, scene2, camera2, geometry2, material, group);
+              renderObject(object, scene2, camera2, geometry, material, group);
               material.side = currentSide;
               material.needsUpdate = true;
               renderTargetNeedsUpdate = true;
@@ -24790,34 +24791,34 @@ void main() {
         for (let i = 0, l = renderList.length; i < l; i++) {
           const renderItem = renderList[i];
           const object = renderItem.object;
-          const geometry2 = renderItem.geometry;
+          const geometry = renderItem.geometry;
           const group = renderItem.group;
           let material = renderItem.material;
           if (material.allowOverride === true && overrideMaterial !== null) {
             material = overrideMaterial;
           }
           if (object.layers.test(camera2.layers)) {
-            renderObject(object, scene2, camera2, geometry2, material, group);
+            renderObject(object, scene2, camera2, geometry, material, group);
           }
         }
       }
-      function renderObject(object, scene2, camera2, geometry2, material, group) {
-        object.onBeforeRender(_this, scene2, camera2, geometry2, material, group);
+      function renderObject(object, scene2, camera2, geometry, material, group) {
+        object.onBeforeRender(_this, scene2, camera2, geometry, material, group);
         object.modelViewMatrix.multiplyMatrices(camera2.matrixWorldInverse, object.matrixWorld);
         object.normalMatrix.getNormalMatrix(object.modelViewMatrix);
-        material.onBeforeRender(_this, scene2, camera2, geometry2, object, group);
+        material.onBeforeRender(_this, scene2, camera2, geometry, object, group);
         if (material.transparent === true && material.side === DoubleSide && material.forceSinglePass === false) {
           material.side = BackSide;
           material.needsUpdate = true;
-          _this.renderBufferDirect(camera2, scene2, geometry2, material, object, group);
+          _this.renderBufferDirect(camera2, scene2, geometry, material, object, group);
           material.side = FrontSide;
           material.needsUpdate = true;
-          _this.renderBufferDirect(camera2, scene2, geometry2, material, object, group);
+          _this.renderBufferDirect(camera2, scene2, geometry, material, object, group);
           material.side = DoubleSide;
         } else {
-          _this.renderBufferDirect(camera2, scene2, geometry2, material, object, group);
+          _this.renderBufferDirect(camera2, scene2, geometry, material, object, group);
         }
-        object.onAfterRender(_this, scene2, camera2, geometry2, material, group);
+        object.onAfterRender(_this, scene2, camera2, geometry, material, group);
       }
       function getProgram(material, scene2, object) {
         if (scene2.isScene !== true) scene2 = _emptyScene;
@@ -24908,25 +24909,25 @@ void main() {
         materialProperties.vertexTangents = parameters2.vertexTangents;
         materialProperties.toneMapping = parameters2.toneMapping;
       }
-      function setProgram(camera2, scene2, geometry2, material, object) {
+      function setProgram(camera2, scene2, geometry, material, object) {
         if (scene2.isScene !== true) scene2 = _emptyScene;
         textures.resetTextureUnits();
         const fog = scene2.fog;
         const environment = material.isMeshStandardMaterial ? scene2.environment : null;
         const colorSpace = _currentRenderTarget === null ? _this.outputColorSpace : _currentRenderTarget.isXRRenderTarget === true ? _currentRenderTarget.texture.colorSpace : LinearSRGBColorSpace;
         const envMap = (material.isMeshStandardMaterial ? cubeuvmaps : cubemaps).get(material.envMap || environment);
-        const vertexAlphas = material.vertexColors === true && !!geometry2.attributes.color && geometry2.attributes.color.itemSize === 4;
-        const vertexTangents = !!geometry2.attributes.tangent && (!!material.normalMap || material.anisotropy > 0);
-        const morphTargets = !!geometry2.morphAttributes.position;
-        const morphNormals = !!geometry2.morphAttributes.normal;
-        const morphColors = !!geometry2.morphAttributes.color;
+        const vertexAlphas = material.vertexColors === true && !!geometry.attributes.color && geometry.attributes.color.itemSize === 4;
+        const vertexTangents = !!geometry.attributes.tangent && (!!material.normalMap || material.anisotropy > 0);
+        const morphTargets = !!geometry.morphAttributes.position;
+        const morphNormals = !!geometry.morphAttributes.normal;
+        const morphColors = !!geometry.morphAttributes.color;
         let toneMapping = NoToneMapping;
         if (material.toneMapped) {
           if (_currentRenderTarget === null || _currentRenderTarget.isXRRenderTarget === true) {
             toneMapping = _this.toneMapping;
           }
         }
-        const morphAttribute = geometry2.morphAttributes.position || geometry2.morphAttributes.normal || geometry2.morphAttributes.color;
+        const morphAttribute = geometry.morphAttributes.position || geometry.morphAttributes.normal || geometry.morphAttributes.color;
         const morphTargetsCount = morphAttribute !== void 0 ? morphAttribute.length : 0;
         const materialProperties = properties.get(material);
         const lights = currentRenderState.state.lights;
@@ -25055,9 +25056,9 @@ void main() {
             p_uniforms.setValue(_gl, "batchingColorTexture", object._colorsTexture, textures);
           }
         }
-        const morphAttributes = geometry2.morphAttributes;
+        const morphAttributes = geometry.morphAttributes;
         if (morphAttributes.position !== void 0 || morphAttributes.normal !== void 0 || morphAttributes.color !== void 0) {
-          morphtargets.update(object, geometry2, program);
+          morphtargets.update(object, geometry, program);
         }
         if (refreshMaterial || materialProperties.receiveShadow !== object.receiveShadow) {
           materialProperties.receiveShadow = object.receiveShadow;
@@ -26350,6 +26351,117 @@ void main() {
     }
   }
 
+  // node_modules/simplex-noise/dist/esm/simplex-noise.js
+  var SQRT3 = /* @__PURE__ */ Math.sqrt(3);
+  var SQRT5 = /* @__PURE__ */ Math.sqrt(5);
+  var F2 = 0.5 * (SQRT3 - 1);
+  var G2 = (3 - SQRT3) / 6;
+  var F3 = 1 / 3;
+  var G3 = 1 / 6;
+  var F4 = (SQRT5 - 1) / 4;
+  var G4 = (5 - SQRT5) / 20;
+  var fastFloor = (x) => Math.floor(x) | 0;
+  var grad2 = /* @__PURE__ */ new Float64Array([
+    1,
+    1,
+    -1,
+    1,
+    1,
+    -1,
+    -1,
+    -1,
+    1,
+    0,
+    -1,
+    0,
+    1,
+    0,
+    -1,
+    0,
+    0,
+    1,
+    0,
+    -1,
+    0,
+    1,
+    0,
+    -1
+  ]);
+  function createNoise2D(random = Math.random) {
+    const perm = buildPermutationTable(random);
+    const permGrad2x = new Float64Array(perm).map((v) => grad2[v % 12 * 2]);
+    const permGrad2y = new Float64Array(perm).map((v) => grad2[v % 12 * 2 + 1]);
+    return function noise2D(x, y) {
+      let n0 = 0;
+      let n1 = 0;
+      let n2 = 0;
+      const s = (x + y) * F2;
+      const i = fastFloor(x + s);
+      const j = fastFloor(y + s);
+      const t = (i + j) * G2;
+      const X0 = i - t;
+      const Y0 = j - t;
+      const x0 = x - X0;
+      const y0 = y - Y0;
+      let i1, j1;
+      if (x0 > y0) {
+        i1 = 1;
+        j1 = 0;
+      } else {
+        i1 = 0;
+        j1 = 1;
+      }
+      const x1 = x0 - i1 + G2;
+      const y1 = y0 - j1 + G2;
+      const x2 = x0 - 1 + 2 * G2;
+      const y2 = y0 - 1 + 2 * G2;
+      const ii = i & 255;
+      const jj = j & 255;
+      let t0 = 0.5 - x0 * x0 - y0 * y0;
+      if (t0 >= 0) {
+        const gi0 = ii + perm[jj];
+        const g0x = permGrad2x[gi0];
+        const g0y = permGrad2y[gi0];
+        t0 *= t0;
+        n0 = t0 * t0 * (g0x * x0 + g0y * y0);
+      }
+      let t1 = 0.5 - x1 * x1 - y1 * y1;
+      if (t1 >= 0) {
+        const gi1 = ii + i1 + perm[jj + j1];
+        const g1x = permGrad2x[gi1];
+        const g1y = permGrad2y[gi1];
+        t1 *= t1;
+        n1 = t1 * t1 * (g1x * x1 + g1y * y1);
+      }
+      let t2 = 0.5 - x2 * x2 - y2 * y2;
+      if (t2 >= 0) {
+        const gi2 = ii + 1 + perm[jj + 1];
+        const g2x = permGrad2x[gi2];
+        const g2y = permGrad2y[gi2];
+        t2 *= t2;
+        n2 = t2 * t2 * (g2x * x2 + g2y * y2);
+      }
+      return 70 * (n0 + n1 + n2);
+    };
+  }
+  function buildPermutationTable(random) {
+    const tableSize = 512;
+    const p = new Uint8Array(tableSize);
+    for (let i = 0; i < tableSize / 2; i++) {
+      p[i] = i;
+    }
+    for (let i = 0; i < tableSize / 2 - 1; i++) {
+      const r = i + ~~(random() * (256 - i));
+      const aux = p[i];
+      p[i] = p[r];
+      p[r] = aux;
+    }
+    for (let i = 256; i < tableSize; i++) {
+      p[i] = p[i - 256];
+    }
+    return p;
+  }
+
   // main.ts
   var scene = new Scene();
   var camera = new PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1e3);
@@ -26364,7 +26476,6 @@ void main() {
     side: TEXTURE_PATH + "/block/grass_block_side.png",
     bottom: TEXTURE_PATH + "/block/dirt.png"
   };
-  console.log(grassTextures);
   var materials = [
     new MeshBasicMaterial({ map: loadColorTexture(grassTextures.side) }),
     new MeshBasicMaterial({ map: loadColorTexture(grassTextures.side) }),
@@ -26373,16 +26484,30 @@ void main() {
     new MeshBasicMaterial({ map: loadColorTexture(grassTextures.side) }),
     new MeshBasicMaterial({ map: loadColorTexture(grassTextures.side) })
   ];
-  var geometry = new BoxGeometry(1, 1, 1);
-  var cube = new Mesh(geometry, materials);
-  scene.add(cube);
   var color = 16777215;
   var intensity = 3;
   var light = new DirectionalLight(color, intensity);
   light.position.set(-1, 2, 4);
   scene.add(light);
-  camera.position.z = 5;
+  camera.position.z = 50;
   var controls = new OrbitControls(camera, renderer.domElement);
+  function addCube(scene2, x, y, z) {
+    const geometry = new BoxGeometry(1, 1, 1);
+    const cube = new Mesh(geometry, materials);
+    cube.position.x = x;
+    cube.position.y = y;
+    cube.position.z = z;
+    scene2.add(cube);
+    return cube;
+  }
+  var amplitude = 10;
+  var period = 3 * amplitude;
+  var noise = createNoise2D();
+  for (let x = -50; x < 50; x++) {
+    for (let z = -50; z < 50; z++) {
+      addCube(scene, x, Math.round(noise(x / period, z / period) * amplitude - amplitude / 2), z);
+    }
+  }
   function animate() {
     controls.update();
     renderer.render(scene, camera);
