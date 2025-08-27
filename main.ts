@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createNoise2D } from 'simplex-noise';
+import { FirstPersonControls } from 'three/addons/controls/FirstPersonControls.js';
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -51,7 +52,10 @@ scene.add(skylight);
 
 camera.position.z = 25;
 
-const controls = new OrbitControls( camera, renderer.domElement );
+const controls = new FirstPersonControls( camera, renderer.domElement );
+controls.movementSpeed = 10;
+controls.lookSpeed = 0.125;
+controls.lookVertical = true;
 
 function addCube(scene: THREE.Scene, x, y, z) {
   const geometry = new THREE.BoxGeometry(1, 1, 1);
@@ -91,8 +95,10 @@ for (let x = -50; x < 50; x++) {
 
 scene.fog = new THREE.Fog("rgba(204, 238, 255, 1)", 10, 95);
 
+const clock = new THREE.Clock();
+
 function animate() {
-  controls.update();
+  controls.update(clock.getDelta());
   renderer.render(scene, camera);
 }
 
