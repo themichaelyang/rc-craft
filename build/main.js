@@ -3326,31 +3326,31 @@
        * - https://www.russellcottrell.com/photo/matrixCalculator.htm
        */
       spaces: {},
-      convert: function(color2, sourceColorSpace, targetColorSpace) {
+      convert: function(color, sourceColorSpace, targetColorSpace) {
         if (this.enabled === false || sourceColorSpace === targetColorSpace || !sourceColorSpace || !targetColorSpace) {
-          return color2;
+          return color;
         }
         if (this.spaces[sourceColorSpace].transfer === SRGBTransfer) {
-          color2.r = SRGBToLinear(color2.r);
-          color2.g = SRGBToLinear(color2.g);
-          color2.b = SRGBToLinear(color2.b);
+          color.r = SRGBToLinear(color.r);
+          color.g = SRGBToLinear(color.g);
+          color.b = SRGBToLinear(color.b);
         }
         if (this.spaces[sourceColorSpace].primaries !== this.spaces[targetColorSpace].primaries) {
-          color2.applyMatrix3(this.spaces[sourceColorSpace].toXYZ);
-          color2.applyMatrix3(this.spaces[targetColorSpace].fromXYZ);
+          color.applyMatrix3(this.spaces[sourceColorSpace].toXYZ);
+          color.applyMatrix3(this.spaces[targetColorSpace].fromXYZ);
         }
         if (this.spaces[targetColorSpace].transfer === SRGBTransfer) {
-          color2.r = LinearToSRGB(color2.r);
-          color2.g = LinearToSRGB(color2.g);
-          color2.b = LinearToSRGB(color2.b);
+          color.r = LinearToSRGB(color.r);
+          color.g = LinearToSRGB(color.g);
+          color.b = LinearToSRGB(color.b);
         }
-        return color2;
+        return color;
       },
-      workingToColorSpace: function(color2, targetColorSpace) {
-        return this.convert(color2, this.workingColorSpace, targetColorSpace);
+      workingToColorSpace: function(color, targetColorSpace) {
+        return this.convert(color, this.workingColorSpace, targetColorSpace);
       },
-      colorSpaceToWorking: function(color2, sourceColorSpace) {
-        return this.convert(color2, sourceColorSpace, this.workingColorSpace);
+      colorSpaceToWorking: function(color, sourceColorSpace) {
+        return this.convert(color, sourceColorSpace, this.workingColorSpace);
       },
       getPrimaries: function(colorSpace) {
         return this.spaces[colorSpace].primaries;
@@ -3376,13 +3376,13 @@
         return this.spaces[colorSpace].workingColorSpaceConfig.unpackColorSpace;
       },
       // Deprecated
-      fromWorkingColorSpace: function(color2, targetColorSpace) {
+      fromWorkingColorSpace: function(color, targetColorSpace) {
         warnOnce("THREE.ColorManagement: .fromWorkingColorSpace() has been renamed to .workingToColorSpace().");
-        return ColorManagement2.workingToColorSpace(color2, targetColorSpace);
+        return ColorManagement2.workingToColorSpace(color, targetColorSpace);
       },
-      toWorkingColorSpace: function(color2, sourceColorSpace) {
+      toWorkingColorSpace: function(color, sourceColorSpace) {
         warnOnce("THREE.ColorManagement: .toWorkingColorSpace() has been renamed to .colorSpaceToWorking().");
-        return ColorManagement2.colorSpaceToWorking(color2, sourceColorSpace);
+        return ColorManagement2.colorSpaceToWorking(color, sourceColorSpace);
       }
     };
     const REC709_PRIMARIES = [0.64, 0.33, 0.3, 0.6, 0.15, 0.06];
@@ -9145,39 +9145,39 @@
       }
       let m;
       if (m = /^(\w+)\(([^\)]*)\)/.exec(style)) {
-        let color2;
+        let color;
         const name = m[1];
         const components = m[2];
         switch (name) {
           case "rgb":
           case "rgba":
-            if (color2 = /^\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*(\d*\.?\d+)\s*)?$/.exec(components)) {
-              handleAlpha(color2[4]);
+            if (color = /^\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*(\d*\.?\d+)\s*)?$/.exec(components)) {
+              handleAlpha(color[4]);
               return this.setRGB(
-                Math.min(255, parseInt(color2[1], 10)) / 255,
-                Math.min(255, parseInt(color2[2], 10)) / 255,
-                Math.min(255, parseInt(color2[3], 10)) / 255,
+                Math.min(255, parseInt(color[1], 10)) / 255,
+                Math.min(255, parseInt(color[2], 10)) / 255,
+                Math.min(255, parseInt(color[3], 10)) / 255,
                 colorSpace
               );
             }
-            if (color2 = /^\s*(\d+)\%\s*,\s*(\d+)\%\s*,\s*(\d+)\%\s*(?:,\s*(\d*\.?\d+)\s*)?$/.exec(components)) {
-              handleAlpha(color2[4]);
+            if (color = /^\s*(\d+)\%\s*,\s*(\d+)\%\s*,\s*(\d+)\%\s*(?:,\s*(\d*\.?\d+)\s*)?$/.exec(components)) {
+              handleAlpha(color[4]);
               return this.setRGB(
-                Math.min(100, parseInt(color2[1], 10)) / 100,
-                Math.min(100, parseInt(color2[2], 10)) / 100,
-                Math.min(100, parseInt(color2[3], 10)) / 100,
+                Math.min(100, parseInt(color[1], 10)) / 100,
+                Math.min(100, parseInt(color[2], 10)) / 100,
+                Math.min(100, parseInt(color[3], 10)) / 100,
                 colorSpace
               );
             }
             break;
           case "hsl":
           case "hsla":
-            if (color2 = /^\s*(\d*\.?\d+)\s*,\s*(\d*\.?\d+)\%\s*,\s*(\d*\.?\d+)\%\s*(?:,\s*(\d*\.?\d+)\s*)?$/.exec(components)) {
-              handleAlpha(color2[4]);
+            if (color = /^\s*(\d*\.?\d+)\s*,\s*(\d*\.?\d+)\%\s*,\s*(\d*\.?\d+)\%\s*(?:,\s*(\d*\.?\d+)\s*)?$/.exec(components)) {
+              handleAlpha(color[4]);
               return this.setHSL(
-                parseFloat(color2[1]) / 360,
-                parseFloat(color2[2]) / 100,
-                parseFloat(color2[3]) / 100,
+                parseFloat(color[1]) / 360,
+                parseFloat(color[2]) / 100,
+                parseFloat(color[3]) / 100,
                 colorSpace
               );
             }
@@ -9241,10 +9241,10 @@
      * @param {Color} color - The color to copy.
      * @return {Color} A reference to this color.
      */
-    copy(color2) {
-      this.r = color2.r;
-      this.g = color2.g;
-      this.b = color2.b;
+    copy(color) {
+      this.r = color.r;
+      this.g = color.g;
+      this.b = color.b;
       return this;
     }
     /**
@@ -9254,10 +9254,10 @@
      * @param {Color} color - The color to copy/convert.
      * @return {Color} A reference to this color.
      */
-    copySRGBToLinear(color2) {
-      this.r = SRGBToLinear(color2.r);
-      this.g = SRGBToLinear(color2.g);
-      this.b = SRGBToLinear(color2.b);
+    copySRGBToLinear(color) {
+      this.r = SRGBToLinear(color.r);
+      this.g = SRGBToLinear(color.g);
+      this.b = SRGBToLinear(color.b);
       return this;
     }
     /**
@@ -9267,10 +9267,10 @@
      * @param {Color} color - The color to copy/convert.
      * @return {Color} A reference to this color.
      */
-    copyLinearToSRGB(color2) {
-      this.r = LinearToSRGB(color2.r);
-      this.g = LinearToSRGB(color2.g);
-      this.b = LinearToSRGB(color2.b);
+    copyLinearToSRGB(color) {
+      this.r = LinearToSRGB(color.r);
+      this.g = LinearToSRGB(color.g);
+      this.b = LinearToSRGB(color.b);
       return this;
     }
     /**
@@ -9397,10 +9397,10 @@
      * @param {Color} color - The color to add.
      * @return {Color} A reference to this color.
      */
-    add(color2) {
-      this.r += color2.r;
-      this.g += color2.g;
-      this.b += color2.b;
+    add(color) {
+      this.r += color.r;
+      this.g += color.g;
+      this.b += color.b;
       return this;
     }
     /**
@@ -9434,10 +9434,10 @@
      * @param {Color} color - The color to subtract.
      * @return {Color} A reference to this color.
      */
-    sub(color2) {
-      this.r = Math.max(0, this.r - color2.r);
-      this.g = Math.max(0, this.g - color2.g);
-      this.b = Math.max(0, this.b - color2.b);
+    sub(color) {
+      this.r = Math.max(0, this.r - color.r);
+      this.g = Math.max(0, this.g - color.g);
+      this.b = Math.max(0, this.b - color.b);
       return this;
     }
     /**
@@ -9446,10 +9446,10 @@
      * @param {Color} color - The color to multiply.
      * @return {Color} A reference to this color.
      */
-    multiply(color2) {
-      this.r *= color2.r;
-      this.g *= color2.g;
-      this.b *= color2.b;
+    multiply(color) {
+      this.r *= color.r;
+      this.g *= color.g;
+      this.b *= color.b;
       return this;
     }
     /**
@@ -9473,10 +9473,10 @@
      * @param {number} alpha - The interpolation factor in the closed interval `[0,1]`.
      * @return {Color} A reference to this color.
      */
-    lerp(color2, alpha) {
-      this.r += (color2.r - this.r) * alpha;
-      this.g += (color2.g - this.g) * alpha;
-      this.b += (color2.b - this.b) * alpha;
+    lerp(color, alpha) {
+      this.r += (color.r - this.r) * alpha;
+      this.g += (color.g - this.g) * alpha;
+      this.b += (color.b - this.b) * alpha;
       return this;
     }
     /**
@@ -9506,9 +9506,9 @@
      * @param {number} alpha - The interpolation factor in the closed interval `[0,1]`.
      * @return {Color} A reference to this color.
      */
-    lerpHSL(color2, alpha) {
+    lerpHSL(color, alpha) {
       this.getHSL(_hslA);
-      color2.getHSL(_hslB);
+      color.getHSL(_hslB);
       const h = lerp(_hslA.h, _hslB.h, alpha);
       const s = lerp(_hslA.s, _hslB.s, alpha);
       const l = lerp(_hslA.l, _hslB.l, alpha);
@@ -12352,11 +12352,11 @@
      * @param {boolean} [depth=true] - Whether the depth buffer should be cleared or not.
      * @param {boolean} [stencil=true] - Whether the stencil buffer should be cleared or not.
      */
-    clear(renderer2, color2 = true, depth = true, stencil = true) {
+    clear(renderer2, color = true, depth = true, stencil = true) {
       const currentRenderTarget = renderer2.getRenderTarget();
       for (let i = 0; i < 6; i++) {
         renderer2.setRenderTarget(this, i);
-        renderer2.clear(color2, depth, stencil);
+        renderer2.clear(color, depth, stencil);
       }
       renderer2.setRenderTarget(currentRenderTarget);
     }
@@ -12609,6 +12609,45 @@
         hand.add(joint);
       }
       return hand.joints[inputjoint.jointName];
+    }
+  };
+  var Fog = class _Fog {
+    /**
+     * Constructs a new fog.
+     *
+     * @param {number|Color} color - The fog's color.
+     * @param {number} [near=1] - The minimum distance to start applying fog.
+     * @param {number} [far=1000] - The maximum distance at which fog stops being calculated and applied.
+     */
+    constructor(color, near = 1, far = 1e3) {
+      this.isFog = true;
+      this.name = "";
+      this.color = new Color(color);
+      this.near = near;
+      this.far = far;
+    }
+    /**
+     * Returns a new fog with copied values from this instance.
+     *
+     * @return {Fog} A clone of this instance.
+     */
+    clone() {
+      return new _Fog(this.color, this.near, this.far);
+    }
+    /**
+     * Serializes the fog into JSON.
+     *
+     * @param {?(Object|string)} meta - An optional value holding meta information about the serialization.
+     * @return {Object} A JSON object representing the serialized fog
+     */
+    toJSON() {
+      return {
+        type: "Fog",
+        name: this.name,
+        color: this.color.getHex(),
+        near: this.near,
+        far: this.far
+      };
     }
   };
   var Scene = class extends Object3D {
@@ -13184,6 +13223,87 @@
      */
     static fromJSON(data) {
       return new _PlaneGeometry(data.width, data.height, data.widthSegments, data.heightSegments);
+    }
+  };
+  var MeshLambertMaterial = class extends Material {
+    /**
+     * Constructs a new mesh lambert material.
+     *
+     * @param {Object} [parameters] - An object with one or more properties
+     * defining the material's appearance. Any property of the material
+     * (including any property from inherited materials) can be passed
+     * in here. Color values can be passed any type of value accepted
+     * by {@link Color#set}.
+     */
+    constructor(parameters) {
+      super();
+      this.isMeshLambertMaterial = true;
+      this.type = "MeshLambertMaterial";
+      this.color = new Color(16777215);
+      this.map = null;
+      this.lightMap = null;
+      this.lightMapIntensity = 1;
+      this.aoMap = null;
+      this.aoMapIntensity = 1;
+      this.emissive = new Color(0);
+      this.emissiveIntensity = 1;
+      this.emissiveMap = null;
+      this.bumpMap = null;
+      this.bumpScale = 1;
+      this.normalMap = null;
+      this.normalMapType = TangentSpaceNormalMap;
+      this.normalScale = new Vector2(1, 1);
+      this.displacementMap = null;
+      this.displacementScale = 1;
+      this.displacementBias = 0;
+      this.specularMap = null;
+      this.alphaMap = null;
+      this.envMap = null;
+      this.envMapRotation = new Euler();
+      this.combine = MultiplyOperation;
+      this.reflectivity = 1;
+      this.refractionRatio = 0.98;
+      this.wireframe = false;
+      this.wireframeLinewidth = 1;
+      this.wireframeLinecap = "round";
+      this.wireframeLinejoin = "round";
+      this.flatShading = false;
+      this.fog = true;
+      this.setValues(parameters);
+    }
+    copy(source) {
+      super.copy(source);
+      this.color.copy(source.color);
+      this.map = source.map;
+      this.lightMap = source.lightMap;
+      this.lightMapIntensity = source.lightMapIntensity;
+      this.aoMap = source.aoMap;
+      this.aoMapIntensity = source.aoMapIntensity;
+      this.emissive.copy(source.emissive);
+      this.emissiveMap = source.emissiveMap;
+      this.emissiveIntensity = source.emissiveIntensity;
+      this.bumpMap = source.bumpMap;
+      this.bumpScale = source.bumpScale;
+      this.normalMap = source.normalMap;
+      this.normalMapType = source.normalMapType;
+      this.normalScale.copy(source.normalScale);
+      this.displacementMap = source.displacementMap;
+      this.displacementScale = source.displacementScale;
+      this.displacementBias = source.displacementBias;
+      this.specularMap = source.specularMap;
+      this.alphaMap = source.alphaMap;
+      this.envMap = source.envMap;
+      this.envMapRotation.copy(source.envMapRotation);
+      this.combine = source.combine;
+      this.reflectivity = source.reflectivity;
+      this.refractionRatio = source.refractionRatio;
+      this.wireframe = source.wireframe;
+      this.wireframeLinewidth = source.wireframeLinewidth;
+      this.wireframeLinecap = source.wireframeLinecap;
+      this.wireframeLinejoin = source.wireframeLinejoin;
+      this.flatShading = source.flatShading;
+      this.fog = source.fog;
+      return this;
     }
   };
   var MeshDepthMaterial = class extends Material {
@@ -14335,12 +14455,12 @@
      * @param {(number|Color|string)} [color=0xffffff] - The light's color.
      * @param {number} [intensity=1] - The light's strength/intensity.
      */
-    constructor(color2, intensity2 = 1) {
+    constructor(color, intensity = 1) {
       super();
       this.isLight = true;
       this.type = "Light";
-      this.color = new Color(color2);
-      this.intensity = intensity2;
+      this.color = new Color(color);
+      this.intensity = intensity;
     }
     /**
      * Frees the GPU-related resources allocated by this instance. Call this
@@ -14368,180 +14488,26 @@
       return data;
     }
   };
-  var _projScreenMatrix$1 = /* @__PURE__ */ new Matrix4();
-  var _lightPositionWorld$1 = /* @__PURE__ */ new Vector3();
-  var _lookTarget$1 = /* @__PURE__ */ new Vector3();
-  var LightShadow = class {
+  var HemisphereLight = class extends Light {
     /**
-     * Constructs a new light shadow.
+     * Constructs a new hemisphere light.
      *
-     * @param {Camera} camera - The light's view of the world.
+     * @param {(number|Color|string)} [skyColor=0xffffff] - The light's sky color.
+     * @param {(number|Color|string)} [groundColor=0xffffff] - The light's ground color.
+     * @param {number} [intensity=1] - The light's strength/intensity.
      */
-    constructor(camera2) {
-      this.camera = camera2;
-      this.intensity = 1;
-      this.bias = 0;
-      this.normalBias = 0;
-      this.radius = 1;
-      this.blurSamples = 8;
-      this.mapSize = new Vector2(512, 512);
-      this.mapType = UnsignedByteType;
-      this.map = null;
-      this.mapPass = null;
-      this.matrix = new Matrix4();
-      this.autoUpdate = true;
-      this.needsUpdate = false;
-      this._frustum = new Frustum();
-      this._frameExtents = new Vector2(1, 1);
-      this._viewportCount = 1;
-      this._viewports = [
-        new Vector4(0, 0, 1, 1)
-      ];
+    constructor(skyColor, groundColor, intensity) {
+      super(skyColor, intensity);
+      this.isHemisphereLight = true;
+      this.type = "HemisphereLight";
+      this.position.copy(Object3D.DEFAULT_UP);
+      this.updateMatrix();
+      this.groundColor = new Color(groundColor);
     }
-    /**
-     * Used internally by the renderer to get the number of viewports that need
-     * to be rendered for this shadow.
-     *
-     * @return {number} The viewport count.
-     */
-    getViewportCount() {
-      return this._viewportCount;
-    }
-    /**
-     * Gets the shadow cameras frustum. Used internally by the renderer to cull objects.
-     *
-     * @return {Frustum} The shadow camera frustum.
-     */
-    getFrustum() {
-      return this._frustum;
-    }
-    /**
-     * Update the matrices for the camera and shadow, used internally by the renderer.
-     *
-     * @param {Light} light - The light for which the shadow is being rendered.
-     */
-    updateMatrices(light2) {
-      const shadowCamera = this.camera;
-      const shadowMatrix = this.matrix;
-      _lightPositionWorld$1.setFromMatrixPosition(light2.matrixWorld);
-      shadowCamera.position.copy(_lightPositionWorld$1);
-      _lookTarget$1.setFromMatrixPosition(light2.target.matrixWorld);
-      shadowCamera.lookAt(_lookTarget$1);
-      shadowCamera.updateMatrixWorld();
-      _projScreenMatrix$1.multiplyMatrices(shadowCamera.projectionMatrix, shadowCamera.matrixWorldInverse);
-      this._frustum.setFromProjectionMatrix(_projScreenMatrix$1, shadowCamera.coordinateSystem, shadowCamera.reversedDepth);
-      if (shadowCamera.reversedDepth) {
-        shadowMatrix.set(
-          0.5,
-          0,
-          0,
-          0.5,
-          0,
-          0.5,
-          0,
-          0.5,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          0,
-          1
-        );
-      } else {
-        shadowMatrix.set(
-          0.5,
-          0,
-          0,
-          0.5,
-          0,
-          0.5,
-          0,
-          0.5,
-          0,
-          0,
-          0.5,
-          0.5,
-          0,
-          0,
-          0,
-          1
-        );
-      }
-      shadowMatrix.multiply(_projScreenMatrix$1);
-    }
-    /**
-     * Returns a viewport definition for the given viewport index.
-     *
-     * @param {number} viewportIndex - The viewport index.
-     * @return {Vector4} The viewport.
-     */
-    getViewport(viewportIndex) {
-      return this._viewports[viewportIndex];
-    }
-    /**
-     * Returns the frame extends.
-     *
-     * @return {Vector2} The frame extends.
-     */
-    getFrameExtents() {
-      return this._frameExtents;
-    }
-    /**
-     * Frees the GPU-related resources allocated by this instance. Call this
-     * method whenever this instance is no longer used in your app.
-     */
-    dispose() {
-      if (this.map) {
-        this.map.dispose();
-      }
-      if (this.mapPass) {
-        this.mapPass.dispose();
-      }
-    }
-    /**
-     * Copies the values of the given light shadow instance to this instance.
-     *
-     * @param {LightShadow} source - The light shadow to copy.
-     * @return {LightShadow} A reference to this light shadow instance.
-     */
-    copy(source) {
-      this.camera = source.camera.clone();
-      this.intensity = source.intensity;
-      this.bias = source.bias;
-      this.radius = source.radius;
-      this.autoUpdate = source.autoUpdate;
-      this.needsUpdate = source.needsUpdate;
-      this.normalBias = source.normalBias;
-      this.blurSamples = source.blurSamples;
-      this.mapSize.copy(source.mapSize);
+    copy(source, recursive) {
+      super.copy(source, recursive);
+      this.groundColor.copy(source.groundColor);
       return this;
-    }
-    /**
-     * Returns a new light shadow instance with copied values from this instance.
-     *
-     * @return {LightShadow} A clone of this instance.
-     */
-    clone() {
-      return new this.constructor().copy(this);
-    }
-    /**
-     * Serializes the light shadow into JSON.
-     *
-     * @return {Object} A JSON object representing the serialized light shadow.
-     * @see {@link ObjectLoader#parse}
-     */
-    toJSON() {
-      const object = {};
-      if (this.intensity !== 1) object.intensity = this.intensity;
-      if (this.bias !== 0) object.bias = this.bias;
-      if (this.normalBias !== 0) object.normalBias = this.normalBias;
-      if (this.radius !== 1) object.radius = this.radius;
-      if (this.mapSize.x !== 512 || this.mapSize.y !== 512) object.mapSize = this.mapSize.toArray();
-      object.camera = this.camera.toJSON(false).object;
-      delete object.camera.matrix;
-      return object;
     }
   };
   var OrthographicCamera = class extends Camera {
@@ -14658,41 +14624,6 @@
       data.object.far = this.far;
       if (this.view !== null) data.object.view = Object.assign({}, this.view);
       return data;
-    }
-  };
-  var DirectionalLightShadow = class extends LightShadow {
-    /**
-     * Constructs a new directional light shadow.
-     */
-    constructor() {
-      super(new OrthographicCamera(-5, 5, 5, -5, 0.5, 500));
-      this.isDirectionalLightShadow = true;
-    }
-  };
-  var DirectionalLight = class extends Light {
-    /**
-     * Constructs a new directional light.
-     *
-     * @param {(number|Color|string)} [color=0xffffff] - The light's color.
-     * @param {number} [intensity=1] - The light's strength/intensity.
-     */
-    constructor(color2, intensity2) {
-      super(color2, intensity2);
-      this.isDirectionalLight = true;
-      this.type = "DirectionalLight";
-      this.position.copy(Object3D.DEFAULT_UP);
-      this.updateMatrix();
-      this.target = new Object3D();
-      this.shadow = new DirectionalLightShadow();
-    }
-    dispose() {
-      this.shadow.dispose();
-    }
-    copy(source) {
-      super.copy(source);
-      this.target = source.target.clone();
-      this.shadow = source.shadow.clone();
-      return this;
     }
   };
   var ArrayCamera = class extends PerspectiveCamera {
@@ -16403,8 +16334,8 @@
         renderList.unshift(planeMesh, planeMesh.geometry, planeMesh.material, 0, 0, null);
       }
     }
-    function setClear(color2, alpha2) {
-      color2.getRGB(_rgb, getUnlitUniformColorSpace(renderer2));
+    function setClear(color, alpha2) {
+      color.getRGB(_rgb, getUnlitUniformColorSpace(renderer2));
       state.buffers.color.setClear(_rgb.r, _rgb.g, _rgb.b, alpha2, premultipliedAlpha);
     }
     function dispose() {
@@ -16423,8 +16354,8 @@
       getClearColor: function() {
         return clearColor;
       },
-      setClearColor: function(color2, alpha2 = 1) {
-        clearColor.set(color2);
+      setClearColor: function(color, alpha2 = 1) {
+        clearColor.set(color);
         clearAlpha = alpha2;
         setClear(clearColor, clearAlpha);
       },
@@ -20143,12 +20074,12 @@
   function UniformsCache() {
     const lights = {};
     return {
-      get: function(light2) {
-        if (lights[light2.id] !== void 0) {
-          return lights[light2.id];
+      get: function(light) {
+        if (lights[light.id] !== void 0) {
+          return lights[light.id];
         }
         let uniforms;
-        switch (light2.type) {
+        switch (light.type) {
           case "DirectionalLight":
             uniforms = {
               direction: new Vector3(),
@@ -20190,7 +20121,7 @@
             };
             break;
         }
-        lights[light2.id] = uniforms;
+        lights[light.id] = uniforms;
         return uniforms;
       }
     };
@@ -20198,12 +20129,12 @@
   function ShadowUniformsCache() {
     const lights = {};
     return {
-      get: function(light2) {
-        if (lights[light2.id] !== void 0) {
-          return lights[light2.id];
+      get: function(light) {
+        if (lights[light.id] !== void 0) {
+          return lights[light.id];
         }
         let uniforms;
-        switch (light2.type) {
+        switch (light.type) {
           case "DirectionalLight":
             uniforms = {
               shadowIntensity: 1,
@@ -20234,7 +20165,7 @@
             };
             break;
         }
-        lights[light2.id] = uniforms;
+        lights[light.id] = uniforms;
         return uniforms;
       }
     };
@@ -20302,26 +20233,26 @@
       let numLightProbes = 0;
       lights.sort(shadowCastingAndTexturingLightsFirst);
       for (let i = 0, l = lights.length; i < l; i++) {
-        const light2 = lights[i];
-        const color2 = light2.color;
-        const intensity2 = light2.intensity;
-        const distance = light2.distance;
-        const shadowMap = light2.shadow && light2.shadow.map ? light2.shadow.map.texture : null;
-        if (light2.isAmbientLight) {
-          r += color2.r * intensity2;
-          g += color2.g * intensity2;
-          b += color2.b * intensity2;
-        } else if (light2.isLightProbe) {
+        const light = lights[i];
+        const color = light.color;
+        const intensity = light.intensity;
+        const distance = light.distance;
+        const shadowMap = light.shadow && light.shadow.map ? light.shadow.map.texture : null;
+        if (light.isAmbientLight) {
+          r += color.r * intensity;
+          g += color.g * intensity;
+          b += color.b * intensity;
+        } else if (light.isLightProbe) {
           for (let j = 0; j < 9; j++) {
-            state.probe[j].addScaledVector(light2.sh.coefficients[j], intensity2);
+            state.probe[j].addScaledVector(light.sh.coefficients[j], intensity);
           }
           numLightProbes++;
-        } else if (light2.isDirectionalLight) {
-          const uniforms = cache.get(light2);
-          uniforms.color.copy(light2.color).multiplyScalar(light2.intensity);
-          if (light2.castShadow) {
-            const shadow = light2.shadow;
-            const shadowUniforms = shadowCache.get(light2);
+        } else if (light.isDirectionalLight) {
+          const uniforms = cache.get(light);
+          uniforms.color.copy(light.color).multiplyScalar(light.intensity);
+          if (light.castShadow) {
+            const shadow = light.shadow;
+            const shadowUniforms = shadowCache.get(light);
             shadowUniforms.shadowIntensity = shadow.intensity;
             shadowUniforms.shadowBias = shadow.bias;
             shadowUniforms.shadowNormalBias = shadow.normalBias;
@@ -20329,30 +20260,30 @@
             shadowUniforms.shadowMapSize = shadow.mapSize;
             state.directionalShadow[directionalLength] = shadowUniforms;
             state.directionalShadowMap[directionalLength] = shadowMap;
-            state.directionalShadowMatrix[directionalLength] = light2.shadow.matrix;
+            state.directionalShadowMatrix[directionalLength] = light.shadow.matrix;
             numDirectionalShadows++;
           }
           state.directional[directionalLength] = uniforms;
           directionalLength++;
-        } else if (light2.isSpotLight) {
-          const uniforms = cache.get(light2);
-          uniforms.position.setFromMatrixPosition(light2.matrixWorld);
-          uniforms.color.copy(color2).multiplyScalar(intensity2);
+        } else if (light.isSpotLight) {
+          const uniforms = cache.get(light);
+          uniforms.position.setFromMatrixPosition(light.matrixWorld);
+          uniforms.color.copy(color).multiplyScalar(intensity);
           uniforms.distance = distance;
-          uniforms.coneCos = Math.cos(light2.angle);
-          uniforms.penumbraCos = Math.cos(light2.angle * (1 - light2.penumbra));
-          uniforms.decay = light2.decay;
+          uniforms.coneCos = Math.cos(light.angle);
+          uniforms.penumbraCos = Math.cos(light.angle * (1 - light.penumbra));
+          uniforms.decay = light.decay;
           state.spot[spotLength] = uniforms;
-          const shadow = light2.shadow;
-          if (light2.map) {
-            state.spotLightMap[numSpotMaps] = light2.map;
+          const shadow = light.shadow;
+          if (light.map) {
+            state.spotLightMap[numSpotMaps] = light.map;
             numSpotMaps++;
-            shadow.updateMatrices(light2);
-            if (light2.castShadow) numSpotShadowsWithMaps++;
+            shadow.updateMatrices(light);
+            if (light.castShadow) numSpotShadowsWithMaps++;
           }
           state.spotLightMatrix[spotLength] = shadow.matrix;
-          if (light2.castShadow) {
-            const shadowUniforms = shadowCache.get(light2);
+          if (light.castShadow) {
+            const shadowUniforms = shadowCache.get(light);
             shadowUniforms.shadowIntensity = shadow.intensity;
             shadowUniforms.shadowBias = shadow.bias;
             shadowUniforms.shadowNormalBias = shadow.normalBias;
@@ -20363,21 +20294,21 @@
             numSpotShadows++;
           }
           spotLength++;
-        } else if (light2.isRectAreaLight) {
-          const uniforms = cache.get(light2);
-          uniforms.color.copy(color2).multiplyScalar(intensity2);
-          uniforms.halfWidth.set(light2.width * 0.5, 0, 0);
-          uniforms.halfHeight.set(0, light2.height * 0.5, 0);
+        } else if (light.isRectAreaLight) {
+          const uniforms = cache.get(light);
+          uniforms.color.copy(color).multiplyScalar(intensity);
+          uniforms.halfWidth.set(light.width * 0.5, 0, 0);
+          uniforms.halfHeight.set(0, light.height * 0.5, 0);
           state.rectArea[rectAreaLength] = uniforms;
           rectAreaLength++;
-        } else if (light2.isPointLight) {
-          const uniforms = cache.get(light2);
-          uniforms.color.copy(light2.color).multiplyScalar(light2.intensity);
-          uniforms.distance = light2.distance;
-          uniforms.decay = light2.decay;
-          if (light2.castShadow) {
-            const shadow = light2.shadow;
-            const shadowUniforms = shadowCache.get(light2);
+        } else if (light.isPointLight) {
+          const uniforms = cache.get(light);
+          uniforms.color.copy(light.color).multiplyScalar(light.intensity);
+          uniforms.distance = light.distance;
+          uniforms.decay = light.decay;
+          if (light.castShadow) {
+            const shadow = light.shadow;
+            const shadowUniforms = shadowCache.get(light);
             shadowUniforms.shadowIntensity = shadow.intensity;
             shadowUniforms.shadowBias = shadow.bias;
             shadowUniforms.shadowNormalBias = shadow.normalBias;
@@ -20387,15 +20318,15 @@
             shadowUniforms.shadowCameraFar = shadow.camera.far;
             state.pointShadow[pointLength] = shadowUniforms;
             state.pointShadowMap[pointLength] = shadowMap;
-            state.pointShadowMatrix[pointLength] = light2.shadow.matrix;
+            state.pointShadowMatrix[pointLength] = light.shadow.matrix;
             numPointShadows++;
           }
           state.point[pointLength] = uniforms;
           pointLength++;
-        } else if (light2.isHemisphereLight) {
-          const uniforms = cache.get(light2);
-          uniforms.skyColor.copy(light2.color).multiplyScalar(intensity2);
-          uniforms.groundColor.copy(light2.groundColor).multiplyScalar(intensity2);
+        } else if (light.isHemisphereLight) {
+          const uniforms = cache.get(light);
+          uniforms.skyColor.copy(light.color).multiplyScalar(intensity);
+          uniforms.groundColor.copy(light.groundColor).multiplyScalar(intensity);
           state.hemi[hemiLength] = uniforms;
           hemiLength++;
         }
@@ -20452,44 +20383,44 @@
       let hemiLength = 0;
       const viewMatrix = camera2.matrixWorldInverse;
       for (let i = 0, l = lights.length; i < l; i++) {
-        const light2 = lights[i];
-        if (light2.isDirectionalLight) {
+        const light = lights[i];
+        if (light.isDirectionalLight) {
           const uniforms = state.directional[directionalLength];
-          uniforms.direction.setFromMatrixPosition(light2.matrixWorld);
-          vector3.setFromMatrixPosition(light2.target.matrixWorld);
+          uniforms.direction.setFromMatrixPosition(light.matrixWorld);
+          vector3.setFromMatrixPosition(light.target.matrixWorld);
           uniforms.direction.sub(vector3);
           uniforms.direction.transformDirection(viewMatrix);
           directionalLength++;
-        } else if (light2.isSpotLight) {
+        } else if (light.isSpotLight) {
           const uniforms = state.spot[spotLength];
-          uniforms.position.setFromMatrixPosition(light2.matrixWorld);
+          uniforms.position.setFromMatrixPosition(light.matrixWorld);
           uniforms.position.applyMatrix4(viewMatrix);
-          uniforms.direction.setFromMatrixPosition(light2.matrixWorld);
-          vector3.setFromMatrixPosition(light2.target.matrixWorld);
+          uniforms.direction.setFromMatrixPosition(light.matrixWorld);
+          vector3.setFromMatrixPosition(light.target.matrixWorld);
           uniforms.direction.sub(vector3);
           uniforms.direction.transformDirection(viewMatrix);
           spotLength++;
-        } else if (light2.isRectAreaLight) {
+        } else if (light.isRectAreaLight) {
           const uniforms = state.rectArea[rectAreaLength];
-          uniforms.position.setFromMatrixPosition(light2.matrixWorld);
+          uniforms.position.setFromMatrixPosition(light.matrixWorld);
           uniforms.position.applyMatrix4(viewMatrix);
           matrix42.identity();
-          matrix4.copy(light2.matrixWorld);
+          matrix4.copy(light.matrixWorld);
           matrix4.premultiply(viewMatrix);
           matrix42.extractRotation(matrix4);
-          uniforms.halfWidth.set(light2.width * 0.5, 0, 0);
-          uniforms.halfHeight.set(0, light2.height * 0.5, 0);
+          uniforms.halfWidth.set(light.width * 0.5, 0, 0);
+          uniforms.halfHeight.set(0, light.height * 0.5, 0);
           uniforms.halfWidth.applyMatrix4(matrix42);
           uniforms.halfHeight.applyMatrix4(matrix42);
           rectAreaLength++;
-        } else if (light2.isPointLight) {
+        } else if (light.isPointLight) {
           const uniforms = state.point[pointLength];
-          uniforms.position.setFromMatrixPosition(light2.matrixWorld);
+          uniforms.position.setFromMatrixPosition(light.matrixWorld);
           uniforms.position.applyMatrix4(viewMatrix);
           pointLength++;
-        } else if (light2.isHemisphereLight) {
+        } else if (light.isHemisphereLight) {
           const uniforms = state.hemi[hemiLength];
-          uniforms.direction.setFromMatrixPosition(light2.matrixWorld);
+          uniforms.direction.setFromMatrixPosition(light.matrixWorld);
           uniforms.direction.transformDirection(viewMatrix);
           hemiLength++;
         }
@@ -20510,8 +20441,8 @@
       lightsArray.length = 0;
       shadowsArray.length = 0;
     }
-    function pushLight(light2) {
-      lightsArray.push(light2);
+    function pushLight(light) {
+      lightsArray.push(light);
     }
     function pushShadow(shadowLight) {
       shadowsArray.push(shadowLight);
@@ -20618,10 +20549,10 @@
       const toVSM = _previousType !== VSMShadowMap && this.type === VSMShadowMap;
       const fromVSM = _previousType === VSMShadowMap && this.type !== VSMShadowMap;
       for (let i = 0, il = lights.length; i < il; i++) {
-        const light2 = lights[i];
-        const shadow = light2.shadow;
+        const light = lights[i];
+        const shadow = light.shadow;
         if (shadow === void 0) {
-          console.warn("THREE.WebGLShadowMap:", light2, "has no shadow.");
+          console.warn("THREE.WebGLShadowMap:", light, "has no shadow.");
           continue;
         }
         if (shadow.autoUpdate === false && shadow.needsUpdate === false) continue;
@@ -20647,7 +20578,7 @@
             shadow.map.dispose();
           }
           shadow.map = new WebGLRenderTarget(_shadowMapSize.x, _shadowMapSize.y, pars);
-          shadow.map.texture.name = light2.name + ".shadowMap";
+          shadow.map.texture.name = light.name + ".shadowMap";
           shadow.camera.updateProjectionMatrix();
         }
         renderer2.setRenderTarget(shadow.map);
@@ -20662,9 +20593,9 @@
             _viewportSize.y * viewport.w
           );
           _state.viewport(_viewport);
-          shadow.updateMatrices(light2, vp);
+          shadow.updateMatrices(light, vp);
           _frustum = shadow.getFrustum();
-          renderObject(scene2, camera2, shadow.camera, light2, this.type);
+          renderObject(scene2, camera2, shadow.camera, light, this.type);
         }
         if (shadow.isPointLightShadow !== true && this.type === VSMShadowMap) {
           VSMPass(shadow, camera2);
@@ -20699,13 +20630,13 @@
       renderer2.clear();
       renderer2.renderBufferDirect(camera2, null, geometry, shadowMaterialHorizontal, fullScreenMesh, null);
     }
-    function getDepthMaterial(object, material, light2, type) {
+    function getDepthMaterial(object, material, light, type) {
       let result = null;
-      const customMaterial = light2.isPointLight === true ? object.customDistanceMaterial : object.customDepthMaterial;
+      const customMaterial = light.isPointLight === true ? object.customDistanceMaterial : object.customDepthMaterial;
       if (customMaterial !== void 0) {
         result = customMaterial;
       } else {
-        result = light2.isPointLight === true ? _distanceMaterial : _depthMaterial;
+        result = light.isPointLight === true ? _distanceMaterial : _depthMaterial;
         if (renderer2.localClippingEnabled && material.clipShadows === true && Array.isArray(material.clippingPlanes) && material.clippingPlanes.length !== 0 || material.displacementMap && material.displacementScale !== 0 || material.alphaMap && material.alphaTest > 0 || material.map && material.alphaTest > 0 || material.alphaToCoverage === true) {
           const keyA = result.uuid, keyB = material.uuid;
           let materialsForVariant = _materialCache[keyA];
@@ -20740,13 +20671,13 @@
       result.displacementBias = material.displacementBias;
       result.wireframeLinewidth = material.wireframeLinewidth;
       result.linewidth = material.linewidth;
-      if (light2.isPointLight === true && result.isMeshDistanceMaterial === true) {
+      if (light.isPointLight === true && result.isMeshDistanceMaterial === true) {
         const materialProperties = renderer2.properties.get(result);
-        materialProperties.light = light2;
+        materialProperties.light = light;
       }
       return result;
     }
-    function renderObject(object, camera2, shadowCamera, light2, type) {
+    function renderObject(object, camera2, shadowCamera, light, type) {
       if (object.visible === false) return;
       const visible = object.layers.test(camera2.layers);
       if (visible && (object.isMesh || object.isLine || object.isPoints)) {
@@ -20760,14 +20691,14 @@
               const group = groups[k];
               const groupMaterial = material[group.materialIndex];
               if (groupMaterial && groupMaterial.visible) {
-                const depthMaterial = getDepthMaterial(object, groupMaterial, light2, type);
+                const depthMaterial = getDepthMaterial(object, groupMaterial, light, type);
                 object.onBeforeShadow(renderer2, object, camera2, shadowCamera, geometry, depthMaterial, group);
                 renderer2.renderBufferDirect(shadowCamera, null, geometry, depthMaterial, object, group);
                 object.onAfterShadow(renderer2, object, camera2, shadowCamera, geometry, depthMaterial, group);
               }
             }
           } else if (material.visible) {
-            const depthMaterial = getDepthMaterial(object, material, light2, type);
+            const depthMaterial = getDepthMaterial(object, material, light, type);
             object.onBeforeShadow(renderer2, object, camera2, shadowCamera, geometry, depthMaterial, null);
             renderer2.renderBufferDirect(shadowCamera, null, geometry, depthMaterial, object, null);
             object.onAfterShadow(renderer2, object, camera2, shadowCamera, geometry, depthMaterial, null);
@@ -20776,7 +20707,7 @@
       }
       const children = object.children;
       for (let i = 0, l = children.length; i < l; i++) {
-        renderObject(children[i], camera2, shadowCamera, light2, type);
+        renderObject(children[i], camera2, shadowCamera, light, type);
       }
     }
     function onMaterialDispose(event) {
@@ -20806,7 +20737,7 @@
   function WebGLState(gl, extensions) {
     function ColorBuffer() {
       let locked = false;
-      const color2 = new Vector4();
+      const color = new Vector4();
       let currentColorMask = null;
       const currentColorClear = new Vector4(0, 0, 0, 0);
       return {
@@ -20825,10 +20756,10 @@
             g *= a;
             b *= a;
           }
-          color2.set(r, g, b, a);
-          if (currentColorClear.equals(color2) === false) {
+          color.set(r, g, b, a);
+          if (currentColorClear.equals(color) === false) {
             gl.clearColor(r, g, b, a);
-            currentColorClear.copy(color2);
+            currentColorClear.copy(color);
           }
         },
         reset: function() {
@@ -23772,10 +23703,10 @@ void main() {
       }
     }
     function refreshUniformsDistance(uniforms, material) {
-      const light2 = properties.get(material).light;
-      uniforms.referencePosition.value.setFromMatrixPosition(light2.matrixWorld);
-      uniforms.nearDistance.value = light2.shadow.camera.near;
-      uniforms.farDistance.value = light2.shadow.camera.far;
+      const light = properties.get(material).light;
+      uniforms.referencePosition.value.setFromMatrixPosition(light.matrixWorld);
+      uniforms.nearDistance.value = light.shadow.camera.near;
+      uniforms.farDistance.value = light.shadow.camera.far;
     }
     return {
       refreshFogUniforms,
@@ -24255,9 +24186,9 @@ void main() {
       this.setClearAlpha = function() {
         background.setClearAlpha(...arguments);
       };
-      this.clear = function(color2 = true, depth2 = true, stencil2 = true) {
+      this.clear = function(color = true, depth2 = true, stencil2 = true) {
         let bits = 0;
-        if (color2) {
+        if (color) {
           let isIntegerFormat = false;
           if (_currentRenderTarget !== null) {
             const targetFormat = _currentRenderTarget.texture.format;
@@ -26391,7 +26322,7 @@ void main() {
     const perm = buildPermutationTable(random);
     const permGrad2x = new Float64Array(perm).map((v) => grad2[v % 12 * 2]);
     const permGrad2y = new Float64Array(perm).map((v) => grad2[v % 12 * 2 + 1]);
-    return function noise2D(x, y) {
+    return function noise2D2(x, y) {
       let n0 = 0;
       let n1 = 0;
       let n2 = 0;
@@ -26465,10 +26396,14 @@ void main() {
   // main.ts
   var scene = new Scene();
   var camera = new PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1e3);
-  var renderer = new WebGLRenderer();
+  var renderer = new WebGLRenderer({
+    antialias: true,
+    alpha: true
+  });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setAnimationLoop(animate);
   document.body.appendChild(renderer.domElement);
+  renderer.domElement.style.background = "linear-gradient(357deg,rgba(233, 215, 148, 1) 0%, rgba(204, 238, 255, 1) 50%)";
   var loader = new TextureLoader();
   var TEXTURE_PATH = "resources/jolicraft/assets/minecraft/textures";
   var grassTextures = {
@@ -26477,19 +26412,16 @@ void main() {
     bottom: TEXTURE_PATH + "/block/dirt.png"
   };
   var materials = [
-    new MeshBasicMaterial({ map: loadColorTexture(grassTextures.side) }),
-    new MeshBasicMaterial({ map: loadColorTexture(grassTextures.side) }),
-    new MeshBasicMaterial({ map: loadColorTexture(grassTextures.top) }),
-    new MeshBasicMaterial({ map: loadColorTexture(grassTextures.bottom) }),
-    new MeshBasicMaterial({ map: loadColorTexture(grassTextures.side) }),
-    new MeshBasicMaterial({ map: loadColorTexture(grassTextures.side) })
+    new MeshLambertMaterial({ map: loadColorTexture(grassTextures.side) }),
+    new MeshLambertMaterial({ map: loadColorTexture(grassTextures.side) }),
+    new MeshLambertMaterial({ map: loadColorTexture(grassTextures.top) }),
+    new MeshLambertMaterial({ map: loadColorTexture(grassTextures.bottom) }),
+    new MeshLambertMaterial({ map: loadColorTexture(grassTextures.side) }),
+    new MeshLambertMaterial({ map: loadColorTexture(grassTextures.side) })
   ];
-  var color = 16777215;
-  var intensity = 3;
-  var light = new DirectionalLight(color, intensity);
-  light.position.set(-1, 2, 4);
-  scene.add(light);
-  camera.position.z = 50;
+  var skylight = new HemisphereLight(16777147, 526368, 2);
+  scene.add(skylight);
+  camera.position.z = 25;
   var controls = new OrbitControls(camera, renderer.domElement);
   function addCube(scene2, x, y, z) {
     const geometry = new BoxGeometry(1, 1, 1);
@@ -26500,14 +26432,22 @@ void main() {
     scene2.add(cube);
     return cube;
   }
-  var amplitude = 10;
-  var period = 3 * amplitude;
-  var noise = createNoise2D();
+  var noise2D = createNoise2D();
+  function fractalNoise(x, z, periodAmplitudes) {
+    let noise = 0;
+    for (let i = 0; i < periodAmplitudes.length; i++) {
+      let amplitude = periodAmplitudes[i][0];
+      let period = periodAmplitudes[i][1] * amplitude;
+      noise += noise2D(x / period, z / period) * amplitude;
+    }
+    return noise;
+  }
   for (let x = -50; x < 50; x++) {
     for (let z = -50; z < 50; z++) {
-      addCube(scene, x, Math.round(noise(x / period, z / period) * amplitude - amplitude / 2), z);
+      addCube(scene, x, Math.round(fractalNoise(x, z, [[10, 25], [5, 12.5], [2.5, 6.25]])), z);
     }
   }
+  scene.fog = new Fog("rgba(204, 238, 255, 1)", 10, 95);
   function animate() {
     controls.update();
     renderer.render(scene, camera);
@@ -26515,6 +26455,8 @@ void main() {
   function loadColorTexture(path) {
     const texture = loader.load(path);
     texture.colorSpace = SRGBColorSpace;
+    texture.minFilter = NearestFilter;
+    texture.magFilter = NearestFilter;
     return texture;
   }
 })();
